@@ -24240,14 +24240,14 @@ var RetryHelper = class {
       throw new Error("min seconds should be less than or equal to max seconds");
     }
   }
-  execute(action, isRetryable) {
+  execute(action, isRetryable2) {
     return __awaiter7(this, void 0, void 0, function* () {
       let attempt = 1;
       while (attempt < this.maxAttempts) {
         try {
           return yield action();
         } catch (err) {
-          if (isRetryable && !isRetryable(err)) {
+          if (isRetryable2 && !isRetryable2(err)) {
             throw err;
           }
           info(err.message);
@@ -24671,6 +24671,37 @@ var OctopusCLIVersionFetcher = class {
   }
 };
 
+// src/retry.ts
+var sleep = async (ms) => new Promise((resolve2) => setTimeout(resolve2, ms));
+var isRetryable = (err) => {
+  if (err instanceof HttpClientError) {
+    const code = err.statusCode;
+    return code >= 500 || code === 408 || code === 429;
+  }
+  return true;
+};
+async function withRetry(description, action, {
+  maxAttempts = 3,
+  minSeconds = 10,
+  maxSeconds = 20,
+  wait = sleep
+} = {}) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await action();
+    } catch (err) {
+      if (attempt >= maxAttempts || !isRetryable(err)) throw err;
+      const message = err instanceof Error ? err.message : String(err);
+      const seconds = Math.floor(Math.random() * (maxSeconds - minSeconds + 1)) + minSeconds;
+      info(
+        `${description} failed (attempt ${attempt} of ${maxAttempts}): ${message}`
+      );
+      info(`Waiting ${seconds} seconds before trying again`);
+      await wait(seconds * 1e3);
+    }
+  }
+}
+
 // src/octopus-cli.ts
 var osPlatform = os7.platform();
 var osArch = os7.arch();
@@ -24685,7 +24716,10 @@ var http2 = new HttpClient(
 );
 var downloadsRegEx = /^.*_(?<version>(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?)_(?<platform>linux|macOS|windows)_(?<architecture>arm64|amd64)\.(?<extension>tar\.gz|zip)$/i;
 var getVersions = async () => {
-  const releasesResponse = (await http2.getJson(releasesUrl)).result;
+  const releasesResponse = (await withRetry(
+    `Fetching ${releasesUrl}`,
+    async () => http2.getJson(releasesUrl)
+  )).result;
   if (releasesResponse === null) return null;
   const downloads = releasesResponse.flatMap(
     (v) => v.assets.filter((a) => downloadsRegEx.test(a.name)).map((a) => {
@@ -24761,12 +24795,7 @@ var getDownloadUrl = async (versionSpec) => {
       `Failed to resolve endpoint URL to download for version ${version} (platform ${platform3}, architecture ${arch4}): ${downloadUrl}`
     );
   }
-  const statusCode = (await http2.head(downloadUrl)).message.statusCode;
-  if (statusCode !== 200) {
-    setFailed(`\u2715 Octopus CLI version not found: ${version}`);
-    throw new Error(`Octopus CLI version not found: ${version}`);
-  }
-  info(`\u2713 Octopus CLI version found: ${version}`);
+  info(`\u2713 Resolved Octopus CLI ${version} to ${downloadUrl}`);
   return { downloadUrl, version, architecture: arch4 };
 };
 async function installOctopusCli(version) {
@@ -24774,10 +24803,16 @@ async function installOctopusCli(version) {
   info(`\u2B07\uFE0F Downloading Octopus CLI ${octopusCliDownload.version}...`);
   const dest = (0, import_path.join)(process.env["RUNNER_TEMP"] || "", `${v4_default()}.${ext}`);
   await import_fs2.promises.mkdir((0, import_path.dirname)(dest), { recursive: true });
-  const downloadPath = await downloadTool(
-    octopusCliDownload.downloadUrl,
-    dest
-  );
+  let downloadPath;
+  try {
+    downloadPath = await downloadTool(octopusCliDownload.downloadUrl, dest);
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    throw new Error(
+      `Failed to download Octopus CLI ${octopusCliDownload.version} from ${octopusCliDownload.downloadUrl}: ${message}`,
+      { cause: e }
+    );
+  }
   debug(`Downloaded to ${downloadPath}`);
   info(`\u{1F4E6} Extracting Octopus CLI ${octopusCliDownload.version}...`);
   let extPath = "";

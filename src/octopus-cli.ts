@@ -11,6 +11,7 @@ import * as os from 'os'
 import {dirname, join} from 'path'
 import {v4} from 'uuid'
 import {OctopusCLIVersionFetcher} from './octopusCLIVersionFetcher'
+import {withRetry} from './retry'
 
 const osPlatform: string = os.platform()
 const osArch: string = os.arch()
@@ -57,8 +58,11 @@ interface GitHubReleaseAsset {
 }
 
 const getVersions = async (): Promise<VersionsResponse | null> => {
-  const releasesResponse = (await http.getJson<GitHubRelease[]>(releasesUrl))
-    .result
+  const releasesResponse = (
+    await withRetry(`Fetching ${releasesUrl}`, async () =>
+      http.getJson<GitHubRelease[]>(releasesUrl)
+    )
+  ).result
   if (releasesResponse === null) return null
 
   const downloads = releasesResponse.flatMap(v =>
@@ -154,13 +158,9 @@ const getDownloadUrl = async (versionSpec: string): Promise<Endpoint> => {
     )
   }
 
-  const statusCode = (await http.head(downloadUrl)).message.statusCode
-  if (statusCode !== 200) {
-    setFailed(`✕ Octopus CLI version not found: ${version}`)
-    throw new Error(`Octopus CLI version not found: ${version}`)
-  }
-
-  info(`✓ Octopus CLI version found: ${version}`)
+  // No HEAD pre-check here: a single unretried probe turned transient GitHub
+  // CDN errors into "version not found" (#705). downloadTool retries 5xx/429.
+  info(`✓ Resolved Octopus CLI ${version} to ${downloadUrl}`)
   return {downloadUrl, version, architecture: arch}
 }
 
@@ -170,10 +170,16 @@ export async function installOctopusCli(version: string): Promise<string> {
   info(`⬇️ Downloading Octopus CLI ${octopusCliDownload.version}...`)
   const dest = join(process.env['RUNNER_TEMP'] || '', `${v4()}.${ext}`)
   await fs.mkdir(dirname(dest), {recursive: true})
-  const downloadPath: string = await downloadTool(
-    octopusCliDownload.downloadUrl,
-    dest
-  )
+  let downloadPath: string
+  try {
+    downloadPath = await downloadTool(octopusCliDownload.downloadUrl, dest)
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : String(e)
+    throw new Error(
+      `Failed to download Octopus CLI ${octopusCliDownload.version} from ${octopusCliDownload.downloadUrl}: ${message}`,
+      {cause: e}
+    )
+  }
   debug(`Downloaded to ${downloadPath}`)
 
   info(`📦 Extracting Octopus CLI ${octopusCliDownload.version}...`)
