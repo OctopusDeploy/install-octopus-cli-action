@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.1.3](https://github.com/OctopusDeploy/install-octopus-cli-action/compare/v4.1.2...v4.1.3) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 ([#704](https://github.com/OctopusDeploy/install-octopus-cli-action/issues/704)) ([6e8edee](https://github.com/OctopusDeploy/install-octopus-cli-action/commit/6e8edeec182fd4554a48510c07aa34d97f38dd81))
+* **deps:** resolve npm audit advisories ([#686](https://github.com/OctopusDeploy/install-octopus-cli-action/issues/686)) ([8f170de](https://github.com/OctopusDeploy/install-octopus-cli-action/commit/8f170deebf07e3a22dfa9243fe60f160a1f873ac))
+* **deps:** update dependency @actions/core to v3.0.1 ([#643](https://github.com/OctopusDeploy/install-octopus-cli-action/issues/643)) ([6eba8b9](https://github.com/OctopusDeploy/install-octopus-cli-action/commit/6eba8b918f6e4b6cacf49a1fb1358fc97662d398))
+* **deps:** update dependency @actions/http-client to v4.0.1 ([#644](https://github.com/OctopusDeploy/install-octopus-cli-action/issues/644)) ([2ec3b49](https://github.com/OctopusDeploy/install-octopus-cli-action/commit/2ec3b4930a257773698611c1eaca1e634bf302f6))
+* **deps:** update dependency uuid to v14.0.3 ([#692](https://github.com/OctopusDeploy/install-octopus-cli-action/issues/692)) ([0d9f103](https://github.com/OctopusDeploy/install-octopus-cli-action/commit/0d9f1031f865b50fdb018e455591ae4ca7ce9d2a))
+* Retry transient GitHub failures instead of reporting "version not found" ([#715](https://github.com/OctopusDeploy/install-octopus-cli-action/issues/715)) ([aa7966e](https://github.com/OctopusDeploy/install-octopus-cli-action/commit/aa7966eed941eae4a066c38fa769566bd5353fb0))
+
 ## [4.1.2](https://github.com/OctopusDeploy/install-octopus-cli-action/compare/v4.1.1...v4.1.2) (2026-10-05)
 
 
