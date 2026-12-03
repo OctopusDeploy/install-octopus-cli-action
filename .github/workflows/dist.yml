@@ -14,7 +14,7 @@ jobs:
       - name: Setup node 24
         uses: actions/setup-node@v7.1.0
         with:
-          node-version: 24.22.3
+          node-version: 26.14.0
 
       - name: install
         run: npm ci
