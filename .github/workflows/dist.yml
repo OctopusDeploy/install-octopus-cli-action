@@ -12,7 +12,7 @@ jobs:
           token: ${{ secrets.DEVEX_BOT_TOKEN }}
 
       - name: Setup node 24
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 24.22.3
 
