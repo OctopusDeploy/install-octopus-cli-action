@@ -32,7 +32,7 @@
     "jest-circus": "30.5.2",
     "jest-junit": "17.0.0",
     "js-yaml": "5.6.0",
-    "prettier": "3.10.2",
+    "prettier": "3.10.3",
     "tmp": "0.2.7",
     "ts-jest": "29.4.15",
     "typescript": "5.9.3"
