@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.4](https://github.com/OctopusDeploy/install-octopus-cli-action/compare/v4.1.3...v4.1.4) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps-dev:** bump semver from 7.7.4 to 7.8.6 ([#729](https://github.com/OctopusDeploy/install-octopus-cli-action/issues/729)) ([b1188cb](https://github.com/OctopusDeploy/install-octopus-cli-action/commit/b1188cb4937aa153de486cb21e295da897c7bdab))
+
 ## [4.1.3](https://github.com/OctopusDeploy/install-octopus-cli-action/compare/v4.1.2...v4.1.3) (2026-12-01)
 
 
