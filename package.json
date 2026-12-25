@@ -27,7 +27,7 @@
     "eslint-import-resolver-typescript": "4.4.6",
     "eslint-plugin-github": "6.1.2",
     "eslint-plugin-jest": "29.18.3",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "jest": "30.5.2",
     "jest-circus": "30.5.2",
     "jest-junit": "17.0.0",
